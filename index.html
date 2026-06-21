@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Mr. Asif</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Pacifico&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- BEAUTIFUL DYNAMIC BACKGROUND --- */
+        .background-fx {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .particle-heart {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0.7;
+            animation: floatHeart linear infinite;
+        }
+        @keyframes floatHeart {
+            0% { transform: translateY(100vh) translateX(0) scale(0.8); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(-20vh) translateX(30px) scale(1.2); opacity: 0; }
+        }
+
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            background: rgba(255, 182, 193, 0.45); 
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: floatBubble infinite ease-in;
+        }
+        @keyframes floatBubble {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(-120vh) scale(1.2); opacity: 0; }
+        }
+
+        /* Container for all screens */
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            position: relative;
+            z-index: 10;
+            border: 2px solid #ffb8b8;
+        }
+
+        h1, h2 {
+            font-family: 'Pacifico', cursive;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #555;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+
+        /* Buttons */
+        .btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 3px 6px rgba(231, 76, 60, 0.3);
+        }
+        .btn:hover { background: #c0392b; transform: translateY(-2px); }
+
+        /* --- SCREEN 1: GAME --- */
+        .game-area {
+            position: relative;
+            width: 100%;
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 15px;
+            background: rgba(231, 76, 60, 0.03);
+            border: 2px dashed #ffb8b8;
+        }
+
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-gap: 10px;
+            margin-bottom: 15px;
+            perspective: 1000px; 
+            min-height: 240px; 
+        }
+
+        .memory-card {
+            height: 70px;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .memory-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+        }
+
+        .memory-card.flipped .memory-card-inner {
+            transform: rotateY(180deg);
+            -webkit-transform: rotateY(180deg);
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 10px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.05);
+        }
+
+        .front {
+            background: #ffebeb;
+            font-size: 1.5rem;
+        }
+
+        .back {
+            background: #fdfdfd;
+            transform: rotateY(180deg);
+            -webkit-transform: rotateY(180deg);
+            overflow: hidden;
+        }
+
+        .back img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            border-radius: 10px;
+        }
+
+        #game-screen h1, #game-screen p { color: #e74c3c; }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #eee;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            transition: width 0.3s ease;
+        }
+
+        #win-gif {
+            display: none;
+            width: 150px;
+            border-radius: 10px;
+            margin: 15px auto;
+        }
+
+        /* --- SCREEN 2: LOCKER --- */
+        #locker-screen { display: none; padding: 20px 0; }
+        .pin-input {
+            font-size: 2rem;
+            padding: 10px;
+            width: 150px;
+            text-align: center;
+            border: 2px solid #ffb8b8;
+            border-radius: 10px;
+            letter-spacing: 5px;
+            margin-bottom: 15px;
+            font-family: monospace;
+            background: #fdfdfd;
+            box-shadow: inset 0 2px 4px rgba(231, 76, 60, 0.05);
+        }
+
+        /* --- SCREEN 3: SCROLL --- */
+        #scroll-screen { display: none; }
+        .scroll {
+            background: #fdf5e6; 
+            border: 2px solid #d4af37;
+            padding: 30px 20px;
+            border-radius: 5px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+            position: relative;
+            animation: unroll 2s ease-out forwards;
+            max-height: 0;
+            overflow: hidden;
+        }
+        
+        .scroll::before, .scroll::after {
+            content: '';
+            position: absolute;
+            left: -10px; right: -10px;
+            height: 15px;
+            background: #8b5a2b;
+            border-radius: 10px;
+        }
+        .scroll::before { top: -5px; }
+        .scroll::after { bottom: -5px; }
+
+        @keyframes unroll {
+            to { max-height: 700px; padding: 40px 20px; }
+        }
+
+        /* --- REVIEW SLIDER STYLES --- */
+        .review-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #d4af37;
+        }
+        .review-title {
+            font-weight: 600;
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+        #emoji-display {
+            font-size: 3.5rem;
+            margin: 10px 0;
+            transition: transform 0.2s ease;
+        }
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 90%;
+            background: #ffebeb;
+            height: 10px;
+            border-radius: 5px;
+            outline: none;
+            border: 1px solid #ffb8b8;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #e74c3c;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        #mwah-popup {
+            display: none;
+            color: #e74c3c;
+            font-family: 'Pacifico', cursive;
+            font-size: 2rem;
+            margin-top: 10px;
+            animation: popText 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popText {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* --- HINT MODAL --- */
+        #hint-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 300px;
+            animation: popIn 0.3s ease-out forwards;
+            border: 2px solid #ffb8b8;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .modal-content img {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            object-fit: cover;
+        }
+        .modal-content h3 {
+            color: #e74c3c;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-family: 'Pacifico', cursive;
+        }
+
+        /* Confetti */
+        #confetti-canvas {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            pointer-events: none; z-index: 999;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-fx" id="particle-container"></div>
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="container">
+        
+        <div id="game-screen">
+            <h1>Hey Abba!</h1>
+            <p>Find the pairs to show your love!</p>
+            
+            <div class="game-area">
+                <div class="memory-grid" id="memory-grid"></div>
+            </div>
+
+            <div class="progress-bar" id="progress-container">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            
+            <img id="win-gif" src="./gif1.gif" alt="Cute Celebration">
+        </div>
+
+        <div id="locker-screen">
+            <h2>Secret Locker</h2>
+            <p>Enter the 4-digit code to unlock your surprise!</p>
+            <input type="password" id="pin-input" class="pin-input" maxlength="4" placeholder="****">
+            <br>
+            <button class="btn" onclick="checkPin()">Unlock 🔓</button>
+        </div>
+
+        <div id="scroll-screen">
+            <div class="scroll">
+                <h2>Happy Father's Day!</h2>
+                <p><strong>To Mr. Asif, my hero,</strong></p>
+                <p>Thank you for your endless support, wisdom, and love. You always know how to make me smile and guide me in the right direction.</p>
+                <p>Today is all about celebrating the amazing father and person you are. I love you!</p>
+                
+                <div class="review-section">
+                    <p class="review-title">Kitna Pasand Aya Ye Website ??</p>
+                    <div id="emoji-display">🥺</div>
+                    <input type="range" id="review-slider" min="0" max="100" value="0">
+                    <div id="mwah-popup">Mwah! ❤️</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="hint-modal">
+        <div class="modal-content">
+            <img src="./pic1.jpg" alt="pic1" onerror="this.src='https://via.placeholder.com/300x200?text=Hint+Photo+(pic1.jpg)';">
+            <h3>Birthday of my hero❤</h3>
+            <button class="btn" onclick="closeModal()">Try Again</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        // THIS CODE RUNS INSTANTLY. NO WAITING FOR THE NETWORK.
+        
+        // --- 1. DYNAMIC BACKGROUND ---
+        var container = document.getElementById('particle-container');
+        var icons = ['❤️', '💖', '💗', '💕', '✨'];
+        
+        for (var i = 0; i < 20; i++) {
+            var particle = document.createElement('div');
+            particle.className = 'particle-heart';
+            particle.innerText = icons[Math.floor(Math.random() * icons.length)];
+            particle.style.left = (Math.random() * 100) + 'vw';
+            particle.style.animationDelay = (Math.random() * 5) + 's';
+            particle.style.animationDuration = (6 + Math.random() * 4) + 's';
+            container.appendChild(particle);
+        }
+
+        for (var j = 0; j < 15; j++) {
+            var bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            var size = Math.random() * 50 + 20; 
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+            bubble.style.left = (Math.random() * 100) + 'vw';
+            bubble.style.animationDelay = (Math.random() * 5) + 's';
+            bubble.style.animationDuration = (8 + Math.random() * 7) + 's';
+            container.appendChild(bubble);
+        }
+
+        // --- 2. MEMORY MATCH LOGIC ---
+        var images = [
+            './card1.jpeg', './card1.jpeg', 
+            './card2.jpeg', './card2.jpeg', 
+            './card3.jpeg', './card3.jpeg', 
+            './card4.jpeg', './card4.jpeg', 
+            './card5.jpg', './card5.jpg', 
+            './card6.jpg', './card6.jpg'
+        ];
+        
+        var matchedPairs = 0;
+        var flippedCards = [];
+        var canFlip = true;
+        var totalPairs = images.length / 2;
+
+        function shuffleArray(array) {
+            var currentIndex = array.length, temporaryValue, randomIndex;
+            while (0 !== currentIndex) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex -= 1;
+                temporaryValue = array[currentIndex];
+                array[currentIndex] = array[randomIndex];
+                array[randomIndex] = temporaryValue;
+            }
+            return array;
+        }
+
+        var grid = document.getElementById('memory-grid');
+        var shuffledImages = shuffleArray(images.slice());
+
+        for (var k = 0; k < shuffledImages.length; k++) {
+            var imgSrc = shuffledImages[k];
+            var card = document.createElement('div');
+            card.className = 'memory-card';
+            
+            var htmlString = '<div class="memory-card-inner">' +
+                                '<div class="front">❔</div>' +
+                                '<div class="back">' +
+                                    '<img src="' + imgSrc + '" onerror="this.src=\'https://via.placeholder.com/60?text=X\'">' +
+                                '</div>' +
+                             '</div>';
+            card.innerHTML = htmlString;
+            
+            (function(currentCard) {
+                currentCard.addEventListener('click', function() {
+                    if (!canFlip || currentCard.classList.contains('flipped') || flippedCards.indexOf(currentCard) !== -1) return;
+
+                    currentCard.classList.add('flipped');
+                    flippedCards.push(currentCard);
+
+                    if (flippedCards.length === 2) {
+                        canFlip = false;
+                        var src1 = flippedCards[0].querySelector('.back img').getAttribute('src');
+                        var src2 = flippedCards[1].querySelector('.back img').getAttribute('src');
+
+                        if (src1 === src2) {
+                            matchedPairs++;
+                            var fillPercentage = (matchedPairs / totalPairs) * 100;
+                            document.getElementById('progress-fill').style.width = fillPercentage + '%';
+                            flippedCards = [];
+                            canFlip = true;
+                            
+                            if (matchedPairs === totalPairs) {
+                                setTimeout(function() {
+                                    document.getElementById('memory-grid').style.display = 'none';
+                                    document.getElementById('progress-container').style.display = 'none';
+                                    document.getElementById('win-gif').style.display = 'block';
+                                    
+                                    setTimeout(function() {
+                                        document.getElementById('game-screen').style.display = 'none';
+                                        document.getElementById('locker-screen').style.display = 'block';
+                                    }, 3000);
+                                }, 500);
+                            }
+                        } else {
+                            setTimeout(function() {
+                                flippedCards[0].classList.remove('flipped');
+                                flippedCards[1].classList.remove('flipped');
+                                flippedCards = [];
+                                canFlip = true;
+                            }, 1000);
+                        }
+                    }
+                });
+            })(card);
+            
+            grid.appendChild(card);
+        }
+
+        // --- 3. REVIEW SLIDER LOGIC ---
+        var slider = document.getElementById('review-slider');
+        var emojiDisplay = document.getElementById('emoji-display');
+        var mwahPopup = document.getElementById('mwah-popup');
+        
+        var emojis = ['🥺', '😔', '🙁', '😐', '🙂', '😊', '😃', '😄', '😁', '😇', '🤗', '🥰', '😘'];
+
+        slider.addEventListener('input', function() {
+            var val = parseInt(this.value);
+            
+            emojiDisplay.style.transform = 'scale(1.1)';
+            setTimeout(() => emojiDisplay.style.transform = 'scale(1)', 150);
+
+            var index = Math.round((val / 100) * 12);
+            emojiDisplay.innerText = emojis[index];
+
+            if(index === 12) {
+                mwahPopup.style.display = 'block';
+                if (typeof confetti !== 'undefined') {
+                    confetti({ particleCount: 50, spread: 60, origin: { y: 0.8 } });
+                }
+            } else {
+                mwahPopup.style.display = 'none';
+            }
+        });
+
+        // --- GLOBAL BUTTON FUNCTIONS ---
+        function checkPin() {
+            var pin = document.getElementById('pin-input').value;
+            if (pin === "1509") {
+                document.getElementById('locker-screen').style.display = 'none';
+                document.getElementById('scroll-screen').style.display = 'block';
+                triggerConfetti();
+                setInterval(triggerConfetti, 3500); 
+            } else {
+                document.getElementById('hint-modal').style.display = 'flex';
+                document.getElementById('pin-input').value = ''; 
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('hint-modal').style.display = 'none';
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti !== 'undefined') {
+                confetti({
+                    particleCount: 150,
+                    spread: 80,
+                    origin: { y: 0.6 },
+                    colors: ['#e74c3c', '#ff9a9e', '#3498db', '#ffffff']
+                });
+            }
+        }
+    </script>
+</body>
+</html>
